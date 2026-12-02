@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>APIs on zweitstimme.org</title>
+    <link>https://zweitstimme-org.github.io/website-pipeline/apis/</link>
+    <description>Recent content in APIs on zweitstimme.org</description>
+    <image>
+      <title>zweitstimme.org</title>
+      <url>https://zweitstimme-org.github.io/website-pipeline/papermod-cover.png</url>
+      <link>https://zweitstimme-org.github.io/website-pipeline/papermod-cover.png</link>
+    </image>
+    <generator>Hugo -- 0.135.0</generator>
+    <language>de</language>
+    <atom:link href="https://zweitstimme-org.github.io/website-pipeline/apis/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Forecast API</title>
+      <link>https://zweitstimme-org.github.io/website-pipeline/apis/forecast/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://zweitstimme-org.github.io/website-pipeline/apis/forecast/</guid>
+      <description>Wahlprognosen, Draws und Stimmung: Endpunkte, Einheiten und Archive.</description>
+    </item>
+    <item>
+      <title>Polling API</title>
+      <link>https://zweitstimme-org.github.io/website-pipeline/apis/polling/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://zweitstimme-org.github.io/website-pipeline/apis/polling/</guid>
+      <description>Einzelne Wahlumfragen: Endpunkte, Filter und Einheiten.</description>
+    </item>
+  </channel>
+</rss>

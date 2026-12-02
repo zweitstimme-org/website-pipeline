@@ -1,0 +1,3693 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Zweitstimme Polling API",
+    "description": "The Zweitstimme Polling API returns cleaned German election polls, one row per poll with party results inside: the default dataset is the public series, all-cleaned also includes rows that failed validation, shares are percentages from 0 to 100, published_date is the publication date, survey_start_date and survey_end_date are fieldwork, and there is no authentication. An unknown scope returns the federal series, election_key=federal matches nothing because the filter wants the internal key BUND, and the human documentation is the APIs page on zweitstimme.org.",
+    "version": "2.0.0"
+  },
+  "paths": {
+    "/v2/polls": {
+      "get": {
+        "tags": [
+          "polls"
+        ],
+        "summary": "List Polls",
+        "description": "List default public polls.\n\nThe v2 default dataset applies source selection and quality-control rules.",
+        "operationId": "list_polls_v2_polls_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 1,
+              "description": "Maximum rows to return",
+              "default": 1000,
+              "title": "Limit"
+            },
+            "description": "Maximum number of rows. The default is 1000 and the maximum is 10000.",
+            "example": 2
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Rows to skip",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Number of rows to skip. Advance it until pagination.has_next is false.",
+            "example": 0
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scope code(s)",
+              "title": "Scope"
+            },
+            "description": "Scope code. The 16 Länder are bb, be, bw, by, hb, he, hh, mv, ni, nrw, rp, sh, sl, sn, st and th; Nordrhein-Westfalen is nrw, not nw. An unknown scope, and scope=eu, silently return the federal series.",
+            "example": "be"
+          },
+          {
+            "name": "institute_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Institute key(s)",
+              "title": "Institute Key"
+            },
+            "description": "Institute code, such as INSA or FORSA.",
+            "example": "INSA"
+          },
+          {
+            "name": "provider_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Provider numeric id",
+              "title": "Provider Id"
+            },
+            "description": "Numeric provider id. wahlrecht.de is 2, DAWUM is 3, and Kayser/Rehmert is 1.",
+            "example": 2
+          },
+          {
+            "name": "provider_name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Provider name",
+              "title": "Provider Name"
+            },
+            "description": "Provider name, such as wahlrecht.de or DAWUM.",
+            "example": "wahlrecht.de"
+          },
+          {
+            "name": "election_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Election key(s)",
+              "title": "Election Key"
+            },
+            "description": "Internal election key. Use BUND for the Bundestag. The response field of the same name contains the public word federal, so election_key=federal matches nothing.",
+            "example": "BUND"
+          },
+          {
+            "name": "survey_method_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Survey method key(s)",
+              "title": "Survey Method Key"
+            },
+            "description": "Survey method code, such as ONLINE, TELEFONISCH, PERSOENLICH, or TELEFON_ONLINE.",
+            "example": "ONLINE"
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Source type",
+              "title": "Source"
+            },
+            "description": "Ingest source, such as html_scraper for wahlrecht.de or api for DAWUM.",
+            "example": "html_scraper"
+          },
+          {
+            "name": "published_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Publish date on or after this date",
+              "title": "Published From"
+            },
+            "description": "Include polls published on or after this date, formatted YYYY-MM-DD.",
+            "example": "2026-01-01"
+          },
+          {
+            "name": "published_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Publish date on or before this date",
+              "title": "Published To"
+            },
+            "description": "Include polls published on or before this date, formatted YYYY-MM-DD.",
+            "example": "2026-12-01"
+          },
+          {
+            "name": "include_results",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Include nested party results",
+              "default": true,
+              "title": "Include Results"
+            },
+            "description": "When true, each poll includes nested party results. A party that was not asked is absent, not zero.",
+            "example": true
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "-published_date",
+                "published_date",
+                "-id",
+                "id"
+              ],
+              "type": "string",
+              "default": "-published_date",
+              "title": "Sort"
+            },
+            "description": "Sort order. Allowed values are -published_date, published_date, -id and id.",
+            "example": "-published_date"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/polls/{poll_id}": {
+      "get": {
+        "tags": [
+          "polls"
+        ],
+        "summary": "Get Poll",
+        "description": "Get one poll by public id such as C00014337 or by numeric database id.",
+        "operationId": "get_poll_v2_polls__poll_id__get",
+        "parameters": [
+          {
+            "name": "poll_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Poll Id"
+            },
+            "description": "Public id in the form C########, such as C00021086, or the numeric database id.",
+            "example": "C00021086"
+          },
+          {
+            "name": "include_results",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Include nested party results",
+              "default": true,
+              "title": "Include Results"
+            },
+            "description": "When true, the poll includes nested party results. A party that was not asked is absent, not zero.",
+            "example": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2PollItem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/polls/{poll_id}/results": {
+      "get": {
+        "tags": [
+          "polls"
+        ],
+        "summary": "Get Poll Results",
+        "description": "Get party results for one poll.",
+        "operationId": "get_poll_results_v2_polls__poll_id__results_get",
+        "parameters": [
+          {
+            "name": "poll_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Poll Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/V2PollResultItem"
+                  },
+                  "title": "Response Get Poll Results V2 Polls  Poll Id  Results Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/polls/{poll_id}/validation-report": {
+      "get": {
+        "tags": [
+          "validation-reports"
+        ],
+        "summary": "Get Poll Validation Report",
+        "description": "Get persisted validation report for one poll.",
+        "operationId": "get_poll_validation_report_v2_polls__poll_id__validation_report_get",
+        "parameters": [
+          {
+            "name": "poll_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Poll Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataValidation"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/poll-results": {
+      "get": {
+        "tags": [
+          "poll-results"
+        ],
+        "summary": "List Poll Results",
+        "description": "List default public poll-party result rows in long format.",
+        "operationId": "list_poll_results_v2_poll_results_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 1,
+              "description": "Maximum rows to return",
+              "default": 1000,
+              "title": "Limit"
+            },
+            "description": "Maximum number of rows. The default is 1000 and the maximum is 10000.",
+            "example": 2
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Rows to skip",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Number of rows to skip. Advance it until pagination.has_next is false.",
+            "example": 0
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scope code(s)",
+              "title": "Scope"
+            },
+            "description": "Scope code. The 16 Länder are bb, be, bw, by, hb, he, hh, mv, ni, nrw, rp, sh, sl, sn, st and th; Nordrhein-Westfalen is nrw, not nw. An unknown scope, and scope=eu, silently return the federal series.",
+            "example": "be"
+          },
+          {
+            "name": "party_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Party key(s)",
+              "title": "Party Key"
+            },
+            "description": "Party code, such as GRUENE, CDU_CSU or SONSTIGE. A party that was not asked is absent, not zero.",
+            "example": "GRUENE"
+          },
+          {
+            "name": "institute_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Institute key(s)",
+              "title": "Institute Key"
+            },
+            "description": "Institute code, such as INSA or FORSA.",
+            "example": "INSA"
+          },
+          {
+            "name": "provider_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Provider numeric id",
+              "title": "Provider Id"
+            },
+            "description": "Numeric provider id. wahlrecht.de is 2, DAWUM is 3, and Kayser/Rehmert is 1.",
+            "example": 2
+          },
+          {
+            "name": "provider_name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Provider name",
+              "title": "Provider Name"
+            },
+            "description": "Provider name, such as wahlrecht.de or DAWUM.",
+            "example": "wahlrecht.de"
+          },
+          {
+            "name": "election_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Election key(s)",
+              "title": "Election Key"
+            },
+            "description": "Internal election key. Use BUND for the Bundestag. The response field of the same name contains the public word federal, so election_key=federal matches nothing.",
+            "example": "BUND"
+          },
+          {
+            "name": "survey_method_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Survey method key(s)",
+              "title": "Survey Method Key"
+            },
+            "description": "Survey method code, such as ONLINE, TELEFONISCH, PERSOENLICH, or TELEFON_ONLINE.",
+            "example": "ONLINE"
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Source type",
+              "title": "Source"
+            },
+            "description": "Ingest source, such as html_scraper for wahlrecht.de or api for DAWUM.",
+            "example": "html_scraper"
+          },
+          {
+            "name": "published_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Publish date on or after this date",
+              "title": "Published From"
+            },
+            "description": "Include polls published on or after this date, formatted YYYY-MM-DD.",
+            "example": "2026-01-01"
+          },
+          {
+            "name": "published_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Publish date on or before this date",
+              "title": "Published To"
+            },
+            "description": "Include polls published on or before this date, formatted YYYY-MM-DD.",
+            "example": "2026-12-01"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "-published_date",
+                "published_date",
+                "-id",
+                "id"
+              ],
+              "type": "string",
+              "default": "-published_date",
+              "title": "Sort"
+            },
+            "description": "Sort order. Allowed values are -published_date, published_date, -id and id.",
+            "example": "-published_date"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/datasets": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "List Datasets",
+        "description": "List named datasets available through v2.",
+        "operationId": "list_datasets_v2_datasets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DatasetItem"
+                  },
+                  "type": "array",
+                  "title": "Response List Datasets V2 Datasets Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/datasets/{dataset_key}": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Get Dataset",
+        "description": "Get metadata for one named dataset.",
+        "operationId": "get_dataset_v2_datasets__dataset_key__get",
+        "parameters": [
+          {
+            "name": "dataset_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetItem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/datasets/{dataset_key}/polls": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "List Dataset Polls",
+        "description": "Polls from one named dataset. dataset_key is default or all-cleaned, and all-cleaned includes rows that failed validation.",
+        "operationId": "list_dataset_polls_v2_datasets__dataset_key__polls_get",
+        "parameters": [
+          {
+            "name": "dataset_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Key"
+            },
+            "description": "Dataset key, default or all-cleaned. all-cleaned includes rows that failed validation.",
+            "example": "default"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 1,
+              "description": "Maximum rows to return",
+              "default": 1000,
+              "title": "Limit"
+            },
+            "description": "Maximum rows to return"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Rows to skip",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Rows to skip"
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scope code(s)",
+              "title": "Scope"
+            },
+            "description": "Scope code(s)"
+          },
+          {
+            "name": "institute_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Institute key(s)",
+              "title": "Institute Key"
+            },
+            "description": "Institute key(s)"
+          },
+          {
+            "name": "provider_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Provider numeric id",
+              "title": "Provider Id"
+            },
+            "description": "Provider numeric id"
+          },
+          {
+            "name": "provider_name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Provider name",
+              "title": "Provider Name"
+            },
+            "description": "Provider name"
+          },
+          {
+            "name": "election_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Election key(s)",
+              "title": "Election Key"
+            },
+            "description": "Election key(s)"
+          },
+          {
+            "name": "survey_method_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Survey method key(s)",
+              "title": "Survey Method Key"
+            },
+            "description": "Survey method key(s)"
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Source type",
+              "title": "Source"
+            },
+            "description": "Source type"
+          },
+          {
+            "name": "published_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Publish date on or after this date",
+              "title": "Published From"
+            },
+            "description": "Publish date on or after this date"
+          },
+          {
+            "name": "published_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Publish date on or before this date",
+              "title": "Published To"
+            },
+            "description": "Publish date on or before this date"
+          },
+          {
+            "name": "include_results",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Include nested party results",
+              "default": true,
+              "title": "Include Results"
+            },
+            "description": "Include nested party results"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "nested",
+                "wide"
+              ],
+              "type": "string",
+              "default": "nested",
+              "title": "Format"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "-published_date",
+                "published_date",
+                "-id",
+                "id"
+              ],
+              "type": "string",
+              "default": "-published_date",
+              "title": "Sort"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/datasets/{dataset_key}/poll-results": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "List Dataset Poll Results",
+        "description": "List long-format poll results from an explicit dataset.",
+        "operationId": "list_dataset_poll_results_v2_datasets__dataset_key__poll_results_get",
+        "parameters": [
+          {
+            "name": "dataset_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Key"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 1,
+              "description": "Maximum rows to return",
+              "default": 1000,
+              "title": "Limit"
+            },
+            "description": "Maximum rows to return"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Rows to skip",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Rows to skip"
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scope code(s)",
+              "title": "Scope"
+            },
+            "description": "Scope code(s)"
+          },
+          {
+            "name": "party_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Party key(s)",
+              "title": "Party Key"
+            },
+            "description": "Party key(s)"
+          },
+          {
+            "name": "institute_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Institute key(s)",
+              "title": "Institute Key"
+            },
+            "description": "Institute key(s)"
+          },
+          {
+            "name": "provider_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Provider numeric id",
+              "title": "Provider Id"
+            },
+            "description": "Provider numeric id"
+          },
+          {
+            "name": "provider_name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Provider name",
+              "title": "Provider Name"
+            },
+            "description": "Provider name"
+          },
+          {
+            "name": "election_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Election key(s)",
+              "title": "Election Key"
+            },
+            "description": "Election key(s)"
+          },
+          {
+            "name": "survey_method_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Survey method key(s)",
+              "title": "Survey Method Key"
+            },
+            "description": "Survey method key(s)"
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Source type",
+              "title": "Source"
+            },
+            "description": "Source type"
+          },
+          {
+            "name": "published_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Publish date on or after this date",
+              "title": "Published From"
+            },
+            "description": "Publish date on or after this date"
+          },
+          {
+            "name": "published_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Publish date on or before this date",
+              "title": "Published To"
+            },
+            "description": "Publish date on or before this date"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "-published_date",
+                "published_date",
+                "-id",
+                "id"
+              ],
+              "type": "string",
+              "default": "-published_date",
+              "title": "Sort"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/raw-polls": {
+      "get": {
+        "tags": [
+          "raw-polls"
+        ],
+        "summary": "List Raw Polls",
+        "description": "List raw scraper/import rows for audit and traceability.",
+        "operationId": "list_raw_polls_v2_raw_polls_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "description": "Maximum rows to return",
+              "default": 100,
+              "title": "Limit"
+            },
+            "description": "Maximum rows to return"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Rows to skip",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Rows to skip"
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Source type",
+              "title": "Source"
+            },
+            "description": "Source type"
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Raw source scope",
+              "title": "Scope"
+            },
+            "description": "Raw source scope"
+          },
+          {
+            "name": "provider",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Raw provider name",
+              "title": "Provider"
+            },
+            "description": "Raw provider name"
+          },
+          {
+            "name": "worker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scraper worker name",
+              "title": "Worker"
+            },
+            "description": "Scraper worker name"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "-id",
+                "id"
+              ],
+              "type": "string",
+              "default": "-id",
+              "title": "Sort"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/raw-polls/{raw_poll_id}": {
+      "get": {
+        "tags": [
+          "raw-polls"
+        ],
+        "summary": "Get Raw Poll",
+        "description": "Get one raw row by public id such as R00014382 or by numeric database id.",
+        "operationId": "get_raw_poll_v2_raw_polls__raw_poll_id__get",
+        "parameters": [
+          {
+            "name": "raw_poll_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Raw Poll Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2RawPollItem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/parties": {
+      "get": {
+        "tags": [
+          "reference-data"
+        ],
+        "summary": "List Parties",
+        "description": "List all parties.",
+        "operationId": "list_parties_v2_parties_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Party"
+                  },
+                  "type": "array",
+                  "title": "Response List Parties V2 Parties Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/institutes": {
+      "get": {
+        "tags": [
+          "reference-data"
+        ],
+        "summary": "List Institutes",
+        "description": "List all institutes.",
+        "operationId": "list_institutes_v2_institutes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Institute"
+                  },
+                  "type": "array",
+                  "title": "Response List Institutes V2 Institutes Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/providers": {
+      "get": {
+        "tags": [
+          "reference-data"
+        ],
+        "summary": "List Providers",
+        "description": "List all providers.",
+        "operationId": "list_providers_v2_providers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Provider"
+                  },
+                  "type": "array",
+                  "title": "Response List Providers V2 Providers Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/survey-methods": {
+      "get": {
+        "tags": [
+          "reference-data"
+        ],
+        "summary": "List Survey Methods",
+        "description": "List all survey methods.",
+        "operationId": "list_survey_methods_v2_survey_methods_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Method"
+                  },
+                  "type": "array",
+                  "title": "Response List Survey Methods V2 Survey Methods Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/elections": {
+      "get": {
+        "tags": [
+          "elections"
+        ],
+        "summary": "List Elections",
+        "description": "List elections with poll counts and latest publish date.",
+        "operationId": "list_elections_v2_elections_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/elections/{election_key}": {
+      "get": {
+        "tags": [
+          "elections"
+        ],
+        "summary": "Get Election",
+        "description": "Get one election summary by key.",
+        "operationId": "get_election_v2_elections__election_key__get",
+        "parameters": [
+          {
+            "name": "election_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Election Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/scopes": {
+      "get": {
+        "tags": [
+          "reference-data"
+        ],
+        "summary": "List Scopes",
+        "description": "List canonical scope codes.",
+        "operationId": "list_scopes_v2_scopes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScopeItem"
+                  },
+                  "type": "array",
+                  "title": "Response List Scopes V2 Scopes Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/commissioners": {
+      "get": {
+        "tags": [
+          "reference-data"
+        ],
+        "summary": "List Commissioners",
+        "description": "List poll commissioners/clients.",
+        "operationId": "list_commissioners_v2_commissioners_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CommissionerItem"
+                  },
+                  "type": "array",
+                  "title": "Response List Commissioners V2 Commissioners Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/reference-data": {
+      "get": {
+        "tags": [
+          "reference-data"
+        ],
+        "summary": "List Reference Data",
+        "description": "Get all reference data in one response.",
+        "operationId": "list_reference_data_v2_reference_data_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/validation-reports/summary": {
+      "get": {
+        "tags": [
+          "validation-reports"
+        ],
+        "summary": "Get Validation Report Summary",
+        "description": "Return aggregate validation quality report.",
+        "operationId": "get_validation_report_summary_v2_validation_reports_summary_get",
+        "parameters": [
+          {
+            "name": "top",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "description": "Number of checks needing review",
+              "default": 5,
+              "title": "Top"
+            },
+            "description": "Number of checks needing review"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/validation-reports": {
+      "get": {
+        "tags": [
+          "validation-reports"
+        ],
+        "summary": "List Validation Reports",
+        "description": "List persisted per-poll validation reports.",
+        "operationId": "list_validation_reports_v2_validation_reports_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 1,
+              "description": "Maximum rows to return",
+              "default": 1000,
+              "title": "Limit"
+            },
+            "description": "Maximum rows to return"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Rows to skip",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Rows to skip"
+          },
+          {
+            "name": "valid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by overall validity",
+              "title": "Valid"
+            },
+            "description": "Filter by overall validity"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/downloads": {
+      "get": {
+        "tags": [
+          "downloads"
+        ],
+        "summary": "List Downloads",
+        "description": "List downloadable export assets.",
+        "operationId": "list_downloads_v2_downloads_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DownloadAsset"
+                  },
+                  "type": "array",
+                  "title": "Response List Downloads V2 Downloads Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/downloads/{filename}": {
+      "get": {
+        "tags": [
+          "downloads"
+        ],
+        "summary": "Download File",
+        "description": "Download an exported file by filename.",
+        "operationId": "download_file_v2_downloads__filename__get",
+        "parameters": [
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Filename"
+            },
+            "description": "File name from GET /v2/downloads, such as polls.csv or poll-results.csv.",
+            "example": "polls.csv"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/archives": {
+      "get": {
+        "tags": [
+          "archives"
+        ],
+        "summary": "List Archives",
+        "description": "List available archive snapshots.",
+        "operationId": "list_archives_v2_archives_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ArchiveItem"
+                  },
+                  "type": "array",
+                  "title": "Response List Archives V2 Archives Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/archives/latest": {
+      "get": {
+        "tags": [
+          "archives"
+        ],
+        "summary": "Get Latest Archive",
+        "description": "Get latest archive snapshot metadata.",
+        "operationId": "get_latest_archive_v2_archives_latest_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchiveItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/archives/{filename}": {
+      "get": {
+        "tags": [
+          "archives"
+        ],
+        "summary": "Get Archive",
+        "description": "Get metadata for one archive snapshot.",
+        "operationId": "get_archive_v2_archives__filename__get",
+        "parameters": [
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Filename"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchiveItem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/archives/{filename}/download": {
+      "get": {
+        "tags": [
+          "archives"
+        ],
+        "summary": "Download Archive",
+        "description": "Redirect to one archive snapshot download URL.",
+        "operationId": "download_archive_v2_archives__filename__download_get",
+        "parameters": [
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Filename"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "summary": "Root",
+        "description": "Root endpoint with API information.",
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/heartbeat": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health Check",
+        "description": "Heartbeat endpoint with API and data freshness status.",
+        "operationId": "health_check_heartbeat_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthCheck"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health Check",
+        "description": "Heartbeat endpoint with API and data freshness status.",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthCheck"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/report": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Report",
+        "description": "Serve the latest generated PDF report.",
+        "operationId": "report_report_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ArchiveItem": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Size"
+          },
+          "size_formatted": {
+            "type": "string",
+            "title": "Size Formatted"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "download_url": {
+            "type": "string",
+            "title": "Download Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filename",
+          "size",
+          "size_formatted",
+          "created_at",
+          "download_url"
+        ],
+        "title": "ArchiveItem",
+        "description": "Archive metadata."
+      },
+      "CommissionerItem": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "CommissionerItem",
+        "description": "Poll commissioner/client reference row."
+      },
+      "DataValidation": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "poll_id": {
+            "type": "integer",
+            "title": "Poll Id"
+          },
+          "public_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Id"
+          },
+          "validated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validated At"
+          },
+          "qc_party_percentage_range": {
+            "$ref": "#/components/schemas/ValidationCheck"
+          },
+          "qc_result_sum_check": {
+            "$ref": "#/components/schemas/ValidationCheck"
+          },
+          "qc_date_consistency": {
+            "$ref": "#/components/schemas/ValidationCheck"
+          },
+          "qc_respondents_plausible": {
+            "$ref": "#/components/schemas/ValidationCheck"
+          },
+          "qc_core_parties_present": {
+            "$ref": "#/components/schemas/ValidationCheck"
+          },
+          "qc_institute_result_jump": {
+            "$ref": "#/components/schemas/ValidationCheck"
+          },
+          "qc_scope_result_jump": {
+            "$ref": "#/components/schemas/ValidationCheck"
+          },
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "poll_id",
+          "qc_party_percentage_range",
+          "qc_result_sum_check",
+          "qc_date_consistency",
+          "qc_respondents_plausible",
+          "qc_core_parties_present",
+          "qc_institute_result_jump",
+          "qc_scope_result_jump",
+          "valid"
+        ],
+        "title": "DataValidation",
+        "description": "Validation result for one cleaned poll."
+      },
+      "DatasetItem": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "default",
+              "all-cleaned"
+            ],
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "is_default": {
+            "type": "boolean",
+            "title": "Is Default",
+            "default": false
+          },
+          "quality_controlled": {
+            "type": "boolean",
+            "title": "Quality Controlled",
+            "default": false
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "description",
+          "status"
+        ],
+        "title": "DatasetItem",
+        "description": "Named dataset exposed by the API."
+      },
+      "DownloadAsset": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "dataset": {
+            "type": "string",
+            "title": "Dataset"
+          },
+          "format": {
+            "type": "string",
+            "title": "Format"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filename",
+          "dataset",
+          "format",
+          "url",
+          "available"
+        ],
+        "title": "DownloadAsset",
+        "description": "Downloadable exported asset."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthCheck": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "release_id": {
+            "type": "string",
+            "title": "Release Id"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time"
+          },
+          "total_polls": {
+            "type": "integer",
+            "title": "Total Polls"
+          },
+          "last_run_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run At"
+          },
+          "time_since_last_run_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Since Last Run Seconds"
+          },
+          "checks": {
+            "additionalProperties": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "version",
+          "release_id",
+          "time",
+          "total_polls",
+          "checks"
+        ],
+        "title": "HealthCheck",
+        "description": "Health check response schema."
+      },
+      "Institute": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "key"
+        ],
+        "title": "Institute",
+        "description": "Schema for institute responses."
+      },
+      "Links": {
+        "properties": {
+          "self": {
+            "type": "string",
+            "title": "Self"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next"
+          }
+        },
+        "type": "object",
+        "required": [
+          "self"
+        ],
+        "title": "Links",
+        "description": "Navigation links for paginated responses."
+      },
+      "ListResponse": {
+        "properties": {
+          "data": {
+            "items": {},
+            "type": "array",
+            "title": "Data"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "pagination",
+          "links"
+        ],
+        "title": "ListResponse",
+        "description": "Generic v2 list response envelope."
+      },
+      "Method": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "key"
+        ],
+        "title": "Method",
+        "description": "Schema for method responses."
+      },
+      "Pagination": {
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "has_next": {
+            "type": "boolean",
+            "title": "Has Next"
+          }
+        },
+        "type": "object",
+        "required": [
+          "limit",
+          "offset",
+          "total",
+          "has_next"
+        ],
+        "title": "Pagination",
+        "description": "Pagination metadata for v2 list responses."
+      },
+      "Party": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "short_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Name"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "external_ids": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Ids"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "key"
+        ],
+        "title": "Party",
+        "description": "Schema for party responses."
+      },
+      "Provider": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "id"
+        ],
+        "title": "Provider",
+        "description": "Schema for provider responses."
+      },
+      "ScopeItem": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "election_key": {
+            "type": "string",
+            "title": "Election Key"
+          },
+          "election_type": {
+            "type": "string",
+            "title": "Election Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "election_key",
+          "election_type"
+        ],
+        "title": "ScopeItem",
+        "description": "Canonical polling scope."
+      },
+      "V2PollItem": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Numeric database id of the cleaned poll."
+          },
+          "public_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Id",
+            "description": "Public poll id in the form C########, for example C00021086."
+          },
+          "raw_poll_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Poll Id"
+          },
+          "raw_poll_public_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Poll Public Id"
+          },
+          "published_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Date",
+            "description": "Date the poll was published."
+          },
+          "survey_start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Survey Start Date",
+            "description": "First day of fieldwork. Null when the source did not report it."
+          },
+          "survey_end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Survey End Date",
+            "description": "Last day of fieldwork. Null when the source did not report it."
+          },
+          "respondents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Respondents",
+            "description": "Sample size. Null when the source did not report it."
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope",
+            "description": "Geographic scope, such as federal or a Land code (be, nrw). An unknown scope filter returns the federal series."
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "institute_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institute Key",
+            "description": "Institute code, such as INSA or FORSA."
+          },
+          "institute_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institute Name"
+          },
+          "provider_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Id"
+          },
+          "provider_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Name"
+          },
+          "election_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Election Key",
+            "description": "Public label on the response, federal for Bundestag polls. The filter of the same name wants the internal key BUND."
+          },
+          "election_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Election Type"
+          },
+          "survey_method_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Survey Method Key",
+            "description": "Survey method code, such as ONLINE or TELEFONISCH."
+          },
+          "survey_method_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Survey Method Name"
+          },
+          "downloaded_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downloaded At"
+          },
+          "matching_poll_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matching Poll Id"
+          },
+          "matching_poll_public_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matching Poll Public Id"
+          },
+          "matching_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matching Status"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/V2PollResultItem"
+            },
+            "type": "array",
+            "title": "Results",
+            "description": "Nested party results. A party the institute did not ask about is absent, not zero."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "V2PollItem",
+        "description": "Validated public poll row with English field names."
+      },
+      "V2PollResultItem": {
+        "properties": {
+          "party_key": {
+            "type": "string",
+            "title": "Party Key",
+            "description": "Party code for this result, such as CDU_CSU, GRUENE or SONSTIGE. A party that was not asked is omitted."
+          },
+          "party_short_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Short Name"
+          },
+          "party_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Name"
+          },
+          "percentage": {
+            "type": "number",
+            "title": "Percentage",
+            "description": "Party share in percent, from 0 to 100, not a fraction from 0 to 1."
+          }
+        },
+        "type": "object",
+        "required": [
+          "party_key",
+          "percentage"
+        ],
+        "title": "V2PollResultItem",
+        "description": "One party result inside a v2 poll response."
+      },
+      "V2RawPollItem": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "public_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Id"
+          },
+          "published_date_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Date Raw"
+          },
+          "survey_start_date_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Survey Start Date Raw"
+          },
+          "survey_end_date_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Survey End Date Raw"
+          },
+          "respondents_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Respondents Raw"
+          },
+          "survey_period_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Survey Period Raw"
+          },
+          "party_results_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Results Raw"
+          },
+          "institute_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institute Raw"
+          },
+          "provider_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Raw"
+          },
+          "commissioner_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commissioner Raw"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "scope_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope Raw"
+          },
+          "election_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Election Raw"
+          },
+          "survey_method_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Survey Method Raw"
+          },
+          "worker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worker"
+          },
+          "survey_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Survey Type"
+          },
+          "duplicate_of_poll_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate Of Poll Id"
+          },
+          "pipeline_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pipeline Run Id"
+          },
+          "downloaded_at_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downloaded At Raw"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "V2RawPollItem",
+        "description": "Raw scraper/import row with English public field names."
+      },
+      "ValidationCheck": {
+        "properties": {
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warning"
+            ],
+            "title": "Severity",
+            "default": "error"
+          },
+          "observed": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "affected_parties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Affected Parties"
+          }
+        },
+        "type": "object",
+        "required": [
+          "passed"
+        ],
+        "title": "ValidationCheck",
+        "description": "Result of one data validation check."
+      },
+      "ValidationCheckSummary": {
+        "properties": {
+          "check": {
+            "type": "string",
+            "title": "Check"
+          },
+          "passed": {
+            "type": "integer",
+            "title": "Passed"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "needs_review": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needs Review"
+          },
+          "pass_share": {
+            "type": "number",
+            "title": "Pass Share"
+          }
+        },
+        "type": "object",
+        "required": [
+          "check",
+          "passed",
+          "failed",
+          "pass_share"
+        ],
+        "title": "ValidationCheckSummary",
+        "description": "Aggregated pass/fail summary for one validation check."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "ValidationFailureSummary": {
+        "properties": {
+          "check": {
+            "type": "string",
+            "title": "Check"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "needs_review": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needs Review"
+          }
+        },
+        "type": "object",
+        "required": [
+          "check",
+          "failed"
+        ],
+        "title": "ValidationFailureSummary",
+        "description": "Failure count for one validation check."
+      },
+      "ValidationReport": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "warn",
+              "fail"
+            ],
+            "title": "Status"
+          },
+          "public_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ready",
+                  "review_recommended",
+                  "attention_needed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Status"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "total_polls": {
+            "type": "integer",
+            "title": "Total Polls"
+          },
+          "valid_polls": {
+            "type": "integer",
+            "title": "Valid Polls"
+          },
+          "invalid_polls": {
+            "type": "integer",
+            "title": "Invalid Polls"
+          },
+          "warning_polls": {
+            "type": "integer",
+            "title": "Warning Polls"
+          },
+          "research_ready_polls": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Research Ready Polls"
+          },
+          "polls_outside_quality_criteria": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Polls Outside Quality Criteria"
+          },
+          "polls_with_review_notes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Polls With Review Notes"
+          },
+          "valid_share": {
+            "type": "number",
+            "title": "Valid Share"
+          },
+          "invalid_share": {
+            "type": "number",
+            "title": "Invalid Share"
+          },
+          "warning_share": {
+            "type": "number",
+            "title": "Warning Share"
+          },
+          "research_ready_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Research Ready Share"
+          },
+          "outside_quality_criteria_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outside Quality Criteria Share"
+          },
+          "latest_validated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Validated At"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheckSummary"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "top_failure_checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationFailureSummary"
+            },
+            "type": "array",
+            "title": "Top Failure Checks"
+          },
+          "checks_needing_review": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationFailureSummary"
+            },
+            "type": "array",
+            "title": "Checks Needing Review"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "generated_at",
+          "total_polls",
+          "valid_polls",
+          "invalid_polls",
+          "warning_polls",
+          "valid_share",
+          "invalid_share",
+          "warning_share"
+        ],
+        "title": "ValidationReport",
+        "description": "Aggregate validation quality report."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "polls",
+      "description": "Default public poll records"
+    },
+    {
+      "name": "poll-results",
+      "description": "Long-format poll-party result rows"
+    },
+    {
+      "name": "datasets",
+      "description": "Named polling datasets and dataset-specific views"
+    },
+    {
+      "name": "raw-polls",
+      "description": "Raw scraped/imported rows for audit and traceability"
+    },
+    {
+      "name": "reference-data",
+      "description": "Parties, institutes, methods, scopes, and other lookup data"
+    },
+    {
+      "name": "elections",
+      "description": "Election summaries and metadata"
+    },
+    {
+      "name": "validation-reports",
+      "description": "Persisted data quality validation reports"
+    },
+    {
+      "name": "downloads",
+      "description": "Downloadable file exports"
+    },
+    {
+      "name": "archives",
+      "description": "Archive snapshot metadata and downloads"
+    },
+    {
+      "name": "reports",
+      "description": "Generated PDF data reports"
+    },
+    {
+      "name": "health",
+      "description": "Service heartbeat and dependency checks"
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://polling.api.zweitstimme.org",
+      "description": "Geplante Adresse. Noch kein DNS-Eintrag; bis dahin die aktuelle Adresse verwenden."
+    },
+    {
+      "url": "https://api.zweitstimme.org",
+      "description": "Aktuelle Adresse"
+    }
+  ]
+}
