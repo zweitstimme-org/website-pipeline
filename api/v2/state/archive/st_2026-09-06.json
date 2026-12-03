@@ -1,13 +1,13 @@
 {
   "api_version": "v2",
-  "generated_at": "2026-12-02T16:11:48Z",
+  "generated_at": "2026-12-03T06:05:06Z",
   "election": {
     "id": "st_2026-09-06",
     "name": "Landtagswahl Sachsen-Anhalt",
     "date": "2026-09-06",
     "scope": "state",
     "state_code": "ST",
-    "date_is_estimated": false
+    "date_is_estimated": true
   },
   "data": {
     "metadata": {
